@@ -39,12 +39,12 @@ model Tax {
 depois rodar o comando abaixo para criar e ja commitar a migration
 npx prisma migrate dev --name 'nome da migration'
 
-# 1. Modifique seu schema.prisma (adicionando name com default)
-# 2. Crie a migration SEM aplicar
+1. Modifique seu schema.prisma (adicionando name com default)
+2. Crie a migration SEM aplicar
 npx prisma migrate dev --create-only --name add-name-with-default
 
-# Isso cria o arquivo de migration mas NÃO aplica
-# Você pode commitar essa migration e aplicar depois
+Isso cria o arquivo de migration mas NÃO aplica
+Você pode commitar essa migration e aplicar depois
 
-# Aplicar a migration
+Aplicar a migration
 npx prisma migrate dev
