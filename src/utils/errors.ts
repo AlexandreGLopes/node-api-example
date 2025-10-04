@@ -10,7 +10,7 @@ export class AppError extends Error {
 
 export const Errors = {
   notFound: (resource: string = 'Recurso') => 
-    new AppError(`${resource} não encontrado`, 404),
+    new AppError(`${resource} não encontrado(a)`, 404),
 
   invalidData: (message: string = 'Dados inválidos') => 
     new AppError(message, 400),

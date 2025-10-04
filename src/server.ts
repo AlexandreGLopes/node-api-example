@@ -8,7 +8,9 @@ import { env } from "./config/env";
 const app = express();
 app.use(express.json());
 
-app.use("/tax", taxRoutes);
+const apiVersion = "v1"
+
+app.use(`/${apiVersion}/taxes`, taxRoutes);
 
 const PORT = env.PORT;
 swaggerDocs(app, PORT);

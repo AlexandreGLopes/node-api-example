@@ -21,7 +21,7 @@ export function createNotFoundErrorSchema(resource: string) {
   return z.object({
     error: z.string().openapi({
       description: 'Mensagem de erro',
-      example: `${resource} não encontrado`
+      example: `${resource} não encontrado(a)`
     }),
   }).openapi('NotFoundError');
 }
