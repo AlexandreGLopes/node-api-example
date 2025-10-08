@@ -3,7 +3,7 @@ import swaggerUi from 'swagger-ui-express';
 import { OpenApiGeneratorV31 } from '@asteasolutions/zod-to-openapi';
 import { buildSwaggerRegistry } from './swagger-registry';
 
-export const swaggerDocs = (app: Express, port: number) => {
+export const swaggerDocs = (app: Express, host: string, port: number) => {
   const registry = buildSwaggerRegistry();
 
   const generator = new OpenApiGeneratorV31(registry.definitions);
@@ -17,7 +17,11 @@ export const swaggerDocs = (app: Express, port: number) => {
     },
     servers: [
       {
-        url: `http://localhost:${port}`,
+        url: '/',
+        description: 'Servidor nginx',
+      },
+      {
+        url: `http://${host}:${port}`,
         description: 'Servidor local',
       },
     ],

@@ -48,3 +48,109 @@ Você pode commitar essa migration e aplicar depois
 
 Aplicar a migration
 npx prisma migrate dev
+
+Deploy
+
+Atualizar sistema
+sudo apt update && sudo apt upgrade -y
+
+Instalar NVM
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.5/install.sh | bash
+
+Recarregar o terminal
+source ~/.bashrc
+
+Instalar Node.js 22.16.0
+nvm install 22.16.0
+
+Usar essa versão
+nvm use 22.16.0
+
+Instalar PM2 para gerenciamento do processo
+sudo npm install -g pm2
+
+Instalar dependências
+npm install
+
+Criar arquivo .env no servidor
+nano .env
+
+Ou copiar do local ou configurar manualmente
+cp .env.example .env
+
+Mudar variaveis usando nano
+nano .env
+
+Build do TypeScript
+npm run build
+
+Crie um arquivo de configuração do PM2
+nano ecosystem.config.js
+
+Colocar o conteudo abaixo no arquivo
+module.exports = {
+  apps: [{
+    name: 'tax-middleware-api',
+    script: 'dist/server.js',
+    instances: 1,
+    exec_mode: 'fork',
+    // NÃO usar env_file ou env aqui - deixa o dotenv do código fazer o trabalho
+    node_args: '-r dotenv/config', // Carrega dotenv antes do app
+    error_file: './logs/err.log',
+    out_file: './logs/out.log',
+    log_file: './logs/combined.log',
+    time: true,
+    max_memory_restart: '500M'
+  }]
+};
+
+Instalar Nginx
+sudo apt install nginx -y
+
+Configurar site
+sudo nano /etc/nginx/sites-available/tax-api
+
+Colocar o conteudo abaixo no arquivo. Tomar cuidado com o host e a porta para que sejam os mesmos da api
+server {
+    listen 80;
+    server_name _;
+
+    location / {
+        proxy_pass http://localhost:3333;  # Agora apontando para 3333
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cache_bypass $http_upgrade;
+
+        # Timeouts
+        proxy_connect_timeout 60s;
+        proxy_send_timeout 60s;
+        proxy_read_timeout 60s;
+    }
+}
+
+Ativar site
+sudo ln -s /etc/nginx/sites-available/tax-api /etc/nginx/sites-enabled/
+
+Remover default se existir
+sudo rm /etc/nginx/sites-enabled/default
+
+Testar e reiniciar
+sudo nginx -t
+sudo systemctl restart nginx
+
+Iniciar com PM2 corrigido
+pm2 start ecosystem.config.js
+
+Configurar Nginx (se usar Opção A)
+sudo systemctl restart nginx
+
+Ver status
+pm2 status
+
+Ver logs
+pm2 logs tax-middleware-api --lines 10

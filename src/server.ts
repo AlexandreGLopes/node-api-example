@@ -11,11 +11,12 @@ app.use(express.json());
 app.use("/tax", taxRoutes);
 
 const PORT = env.PORT;
-swaggerDocs(app, PORT);
+const SERVER_HOST = env.SERVER_HOST;
+swaggerDocs(app, SERVER_HOST, PORT);
 
 app.use(errorMiddleware);
 
 app.listen(PORT, () => {
-  console.log(`🚀 Server running on http://localhost:${PORT}`);
-  console.log(`📚 API Docs available on http://localhost:${PORT}/api-docs`);
+  console.log(`🚀 Server running on http://${SERVER_HOST}:${PORT}`);
+  console.log(`📚 API Docs available on http://${SERVER_HOST}:${PORT}/api-docs`);
 });
