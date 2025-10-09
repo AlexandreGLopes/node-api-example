@@ -102,7 +102,7 @@ Colocar o conteudo abaixo no arquivo:
   ```
   module.exports = {
     apps: [{
-      name: 'jce-tax-middleware-api',
+      name: 'tax-api',
       script: 'dist/server.js',
       instances: 1,
       exec_mode: 'fork',
@@ -134,7 +134,7 @@ Colocar o conteudo abaixo no arquivo. Tomar cuidado com o host e a porta para qu
       server_name _;
 
       location / {
-          proxy_pass http://localhost:3333;  # Agora apontando para 3333
+          proxy_pass http://localhost:3333;  # Colocar host e porta usada no .env
           proxy_http_version 1.1;
           proxy_set_header Upgrade $http_upgrade;
           proxy_set_header Connection 'upgrade';
@@ -185,7 +185,7 @@ Ver status:
 
 Ver logs:  
   ```shell
-  pm2 logs jce-tax-middleware-api --lines 10
+  pm2 logs tax-api --lines 10
   ```
 
 ### Prisma e Migrations
