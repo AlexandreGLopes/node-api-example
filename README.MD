@@ -1,156 +1,245 @@
-api de exemplo para requisição de impostos com node e express
 
-pacotes instalados de inicio
-express 
-ioredis 
-@prisma/client
-typescript 
-ts-node-dev 
-@types/node 
-@types/express
-prisma
+# Tax API
 
-versão do node v22.16.0
+### Descrição
 
-tsconfig retirado do repositório da microsoft: ts config bases
-https://github.com/tsconfig/bases
+O presente projeto é uma API Rest em Node.js e Express desenvolvida para ser um CRUD básico de impostos e trabalhar em conjunto com um cache em REDIS.  
+As dependências do projeto são: express, ioredis, typescript, ts-node-dev, @types/node, @types/express, axios, dotenv, @types/swagger-ui-express, express-async-errors, zod, @asteasolutions/zod-to-openapi, @prisma/client, prisma, ts-node-dev.  
+Versão do Node.js: v22.16.0.  
 
-Feito com middleware de erro para capturar os erros e usar apenas uma lógica para concentrar os retornos de erros. Mas tem que implementar o Next nos controllers e métodos para funcionar.
+### Padrões
 
-Feito com AsyncLocalStorage para poder ser usado de forma parecida com um unit of work de outras plataformas. Com isso pudemos criar um TransactionContext que usamos para iniciar transactions nos services e depois podemos recuperá-las nos repositories e dar rollback no caso de algum erro no processo.
-Foi feito assim porque geralmente a transaction iniciada no service temos que fazer as chamadas para pesistencia no prisma direto no service, o que deixa muito verboso. No nosso formato nós reutilizamos os metodos do repósitory.
+**tsconfig**: O arquivo tsconfig foi retirado do repositório da microsoft: [ts config bases](https://github.com/tsconfig/bases).  
+**Early Notification com Zod para validações**: Feito com middleware de erro para capturar os erros e usar apenas uma lógica para concentrar os retornos de erros. Mas tem que implementar o Next nos controllers e métodos para funcionar.  
+Feito também com um util de errors para poder encapsular a lógica de lançamento de erros e deixar o codigo do service mais limpo.  
+Fazemos também validações iniciais com o Zod já nos controllers para validar os campos e corpo das requisições.  
+**Controle de Transactions com AsyncLocalStorage (Unit Of Work Like)**: Feito com AsyncLocalStorage para poder ser usado de forma parecida com um unit of work de outras plataformas. Com isso pudemos criar um TransactionContext que usamos para iniciar transactions nos services e depois podemos recuperá-las nos repositories e dar rollback no caso de algum erro no processo.  
+Foi feito assim porque geralmente a transaction iniciada no service temos que fazer as chamadas para pesistencia no prisma direto no service, o que deixa muito verboso. No nosso formato nós reutilizamos os metodos do repository.  
+**REDIS Dockerizado**: Há um docker compose dentro da pasta `docker/redis` para rodar um REDIS em ambiente de desenvolvimento.  
+**Postgres Dockerizado**: Há um docker compose dentro da pasta `docker/postgres-solo-db` para rodar uma instância do Posgres em ambiente de desenvolvimento.  
+**Dotenv para adicionar as secrets**: Usamos dotenv para fazer a leitura de um arquivo `.env` e adicionar as secrets na api.
 
-Feito também com um util de errors para poder encapsular a lógica de lançamento de erros e deixar o codigo do service mais limpo
+### Ambiente de Desenvolvimento
 
-na pasta raiz para gerar o .env e o schema.prisma:
-npx prisma init
+1) Instalação do Node.js pela via de sua preferência. Recomendamos o uso do NVM para gerenciar mais facilmente diversas versões do Node.js.  
+2) Instalar os pacotes com o comando:  
+  ```shell
+  npm install
+  ```
+3) Configurar e rodar o banco de dados em Postgres. É possível utilizar o docker compose que está dentro do projeto para isso.  
+4) Configurar e rodar o REDIS no qual os dados serão salvos. É possível utilizar o docker compose que está dentro do projeto para isso.  
+5) Criar o arquivo `.env` para configurar as secrets do projeto.  
+6) Buildar e rodar (sem debug):
+  ```shell
+  npm run build
+  npm start
+  ```
+  Ou para rodar com debugger deixamos um arquivo de `launch.json` preparado para rodar no VS Code.  
 
-criar migration inicial:
-npx prisma migrate dev --name init
+### Deploy (Testes, Staging ou Produção)
 
-usar o prisma studio para ver dados do banco:
-npx prisma studio
+Atualizar sistema onde vai ocorrer o deploy:  
+  ```shell
+  sudo apt update && sudo apt upgrade -y
+  ```
 
-Para criar outra migration adicionar o codigo abaixo no schem,a.prisma:
-model Tax {
-  id    Int     @id @default(autoincrement())
-  value Float
-}
-depois rodar o comando abaixo para criar e ja commitar a migration
-npx prisma migrate dev --name 'nome da migration'
+Instalar NVM:  
+  ```shell
+  curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.5/install.sh | bash
+  ```
 
-1. Modifique seu schema.prisma (adicionando name com default)
-2. Crie a migration SEM aplicar
-npx prisma migrate dev --create-only --name add-name-with-default
+Recarregar o terminal:  
+  ```shell
+  source ~/.bashrc
+  ```
 
-Isso cria o arquivo de migration mas NÃO aplica
-Você pode commitar essa migration e aplicar depois
+Instalar Node.js 22.16.0:  
+  ```shell
+  nvm install 22.16.0
+  ```
 
-Aplicar a migration
-npx prisma migrate dev
+Usar essa versão:  
+  ```shell
+  nvm use 22.16.0
+  ```
 
-Deploy
+Instalar PM2 para gerenciamento do processo:  
+  ```shell
+  sudo npm install -g pm2
+  ```
 
-Atualizar sistema
-sudo apt update && sudo apt upgrade -y
+Instalar dependências:  
+  ```shell
+  npm install
+  ```
 
-Instalar NVM
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.5/install.sh | bash
+Criar arquivo .env no servidor:  
+  ```shell
+  nano .env
+  ```
 
-Recarregar o terminal
-source ~/.bashrc
+Ou copiar do local ou configurar manualmente:  
+  ```shell
+  cp .env.example .env
+  ```
 
-Instalar Node.js 22.16.0
-nvm install 22.16.0
+Mudar variaveis usando nano:  
+  ```shell
+  nano .env
+  ```
 
-Usar essa versão
-nvm use 22.16.0
+Build do TypeScript:  
+  ```shell
+  npm run build
+  ```
 
-Instalar PM2 para gerenciamento do processo
-sudo npm install -g pm2
+Crie um arquivo de configuração do PM2:  
+  ```shell
+  nano ecosystem.config.js
+  ```
 
-Instalar dependências
-npm install
+Colocar o conteudo abaixo no arquivo:  
+  ```
+  module.exports = {
+    apps: [{
+      name: 'jce-tax-middleware-api',
+      script: 'dist/server.js',
+      instances: 1,
+      exec_mode: 'fork',
+      // NÃO usar env_file ou env aqui - deixa o dotenv do código fazer o trabalho
+      node_args: '-r dotenv/config', // Carrega dotenv antes do app
+      error_file: './logs/err.log',
+      out_file: './logs/out.log',
+      log_file: './logs/combined.log',
+      time: true,
+      max_memory_restart: '500M'
+    }]
+  };
+  ```
 
-Criar arquivo .env no servidor
-nano .env
+Instalar Nginx:  
+  ```shell
+  sudo apt install nginx -y
+  ```
 
-Ou copiar do local ou configurar manualmente
-cp .env.example .env
+Configurar site:  
+  ```shell
+  sudo nano /etc/nginx/sites-available/tax-api
+  ```
 
-Mudar variaveis usando nano
-nano .env
+Colocar o conteudo abaixo no arquivo. Tomar cuidado com o host e a porta para que sejam os mesmos da api:
+  ```
+  server {
+      listen 80;
+      server_name _;
 
-Build do TypeScript
-npm run build
+      location / {
+          proxy_pass http://localhost:3333;  # Agora apontando para 3333
+          proxy_http_version 1.1;
+          proxy_set_header Upgrade $http_upgrade;
+          proxy_set_header Connection 'upgrade';
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+          proxy_cache_bypass $http_upgrade;
 
-Crie um arquivo de configuração do PM2
-nano ecosystem.config.js
+          # Timeouts
+          proxy_connect_timeout 60s;
+          proxy_send_timeout 60s;
+          proxy_read_timeout 60s;
+      }
+  }
+  ```
 
-Colocar o conteudo abaixo no arquivo
-module.exports = {
-  apps: [{
-    name: 'tax-middleware-api',
-    script: 'dist/server.js',
-    instances: 1,
-    exec_mode: 'fork',
-    // NÃO usar env_file ou env aqui - deixa o dotenv do código fazer o trabalho
-    node_args: '-r dotenv/config', // Carrega dotenv antes do app
-    error_file: './logs/err.log',
-    out_file: './logs/out.log',
-    log_file: './logs/combined.log',
-    time: true,
-    max_memory_restart: '500M'
-  }]
-};
+Ativar site:  
+  ```shell
+  sudo ln -s /etc/nginx/sites-available/tax-api /etc/nginx/sites-enabled/
+  ```
 
-Instalar Nginx
-sudo apt install nginx -y
+Remover default se existir:  
+  ```shell
+  sudo rm /etc/nginx/sites-enabled/default
+  ```
 
-Configurar site
-sudo nano /etc/nginx/sites-available/tax-api
+Testar e reiniciar:  
+  ```shell
+  sudo nginx -t
+  sudo systemctl restart nginx
+  ```
 
-Colocar o conteudo abaixo no arquivo. Tomar cuidado com o host e a porta para que sejam os mesmos da api
-server {
-    listen 80;
-    server_name _;
+Iniciar com PM2 corrigido:  
+  ```shell
+  pm2 start ecosystem.config.js
+  ```
 
-    location / {
-        proxy_pass http://localhost:3333;  # Agora apontando para 3333
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection 'upgrade';
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_cache_bypass $http_upgrade;
+Configurar Nginx:  
+  ```shell
+  sudo systemctl restart nginx
+  ```
 
-        # Timeouts
-        proxy_connect_timeout 60s;
-        proxy_send_timeout 60s;
-        proxy_read_timeout 60s;
-    }
-}
+Ver status:  
+  ```shell
+  pm2 status
+  ```
 
-Ativar site
-sudo ln -s /etc/nginx/sites-available/tax-api /etc/nginx/sites-enabled/
+Ver logs:  
+  ```shell
+  pm2 logs jce-tax-middleware-api --lines 10
+  ```
 
-Remover default se existir
-sudo rm /etc/nginx/sites-enabled/default
+### Prisma e Migrations
 
-Testar e reiniciar
-sudo nginx -t
-sudo systemctl restart nginx
+Abaixo vem um pequeno tutorial de utilização do Prisma para criação de schemas e migrations.  
 
-Iniciar com PM2 corrigido
-pm2 start ecosystem.config.js
+Na pasta raiz para gerar o `.env` automaticamente e a pasta `prisma` com o arquivo `schema.prisma` dentro:  
+  ```shell
+  npx prisma init
+  ```
 
-Configurar Nginx (se usar Opção A)
-sudo systemctl restart nginx
+Criar migration inicial:  
+  ```shell
+  npx prisma migrate dev --name init
+  ```
 
-Ver status
-pm2 status
+Usar o prisma studio para ver dados do banco:  
+  ```shell
+  npx prisma studio
+  ```
 
-Ver logs
-pm2 logs tax-middleware-api --lines 10
+Para criar outra migration adicionando uma nova tabela e model (schema) adicionar o codigo abaixo no `schema.prisma`:  
+  ```
+  model Tax {
+    id    Int     @id @default(autoincrement())
+    value Float
+    isActive Boolean @default(true)
+  }
+  ```
+
+Depois, rodar o comando abaixo para criar e já commitar a migration:  
+  ```shell
+  npx prisma migrate dev --name 'nome_da_migration'
+  ```
+
+Para modificar um model do seu schema.prisma basta editar o model previamente adicionado.
+Abaixo, por exemplo, adicionamos a coluna de name:  
+  ```
+  model Tax {
+    id    Int     @id @default(autoincrement())
+    name  String  @default("") @db.VarChar(100)
+    value Float
+    isActive Boolean @default(true)
+  }
+  ```
+Após isso é necessário rodar uma nova migration.  
+
+É possível criar uma migration SEM commitar ela automaticamente:
+  ```shell
+  npx prisma migrate dev --create-only --name add-name-with-default
+  ```
+
+Isso cria o arquivo de migration mas NÃO aplica ela no banco.  
+Você pode commitar essa migration e aplicar depois com o comando:  
+  ```shell
+  npx prisma migrate dev
+  ```
